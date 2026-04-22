@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Red Light Green Light 🦑</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦑</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink:#ff2d6b; --dark-pink:#c4003a;
+      --green:#00e676; --dark-green:#00a152;
+      --bg:#0a0a0f; --gold:#ffd600;
+      --text:#fff; --red:#ff1744;
+      --purple:#d500f9; --blue:#00b0ff;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      background:var(--bg);font-family:'Nunito',sans-serif;
+      color:var(--text);overflow:hidden;
+      height:100dvh;width:100dvw;
+      display:flex;align-items:center;justify-content:center;
+      touch-action:none;user-select:none;
+    }
+    /* STARS */
+    #stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+    .star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle var(--d,3s) infinite alternate}
+    @keyframes twinkle{from{opacity:.1}to{opacity:.9}}
+    /* SCREENS */
+    .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;transition:opacity .4s}
+    .screen.hidden{opacity:0;pointer-events:none}
+    /* ---- START SCREEN ---- */
+    #start-screen{background:linear-gradient(160deg,#0a0a0f 0%,#1a0020 100%)}
+    .squid-logo{font-size:clamp(52px,13vw,105px);animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 26px var(--pink))}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-13px) rotate(5deg)}}
+    .title-main{font-family:'Bebas Neue',sans-serif;font-size:clamp(25px,8vw,68px);color:var(--pink);text-shadow:0 0 20px var(--pink),0 0 55px var(--dark-pink);letter-spacing:4px;text-align:center;line-height:1;margin:8px 0 2px}
+    .title-sub{font-size:clamp(11px,3.2vw,21px);color:var(--gold);font-weight:900;letter-spacing:2px;text-shadow:0 0 10px var(--gold);margin-bottom:20px}
+    .name-form{background:rgba(255,45,107,.08);border:2px solid var(--pink);border-radius:18px;padding:clamp(14px,3.5vw,26px) clamp(18px,5vw,38px);margin-bottom:16px;text-align:center;width:min(330px,88vw)}
+    .name-form label{display:block;font-size:clamp(12px,2.8vw,17px);color:rgba(255,255,255,.65);margin-bottom:10px;letter-spacing:1px}
+    .name-input{width:100%;background:rgba(0,0,0,.42);border:2px solid rgba(255,45,107,.45);border-radius:11px;padding:9px 14px;font-family:'Nunito',sans-serif;font-size:clamp(17px,4.2vw,25px);font-weight:900;color:var(--gold);text-align:center;outline:none;transition:border-color .2s,box-shadow .2s}
+    .name-input:focus{border-color:var(--pink);box-shadow:0 0 15px rgba(255,45,107,.38)}
+    .name-input::placeholder{color:rgba(255,214,0,.28)}
+    .levels-preview{display:flex;gap:7px;margin-bottom:16px;flex-wrap:wrap;justify-content:center;max-width:340px}
+    .lv-chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);border-radius:28px;padding:4px 11px;font-size:clamp(9px,2vw,12px);color:rgba(255,255,255,.45);text-align:center}
+    .lv-chip b{display:block;color:rgba(255,255,255,.75);font-weight:900}
+    .btn-start{background:linear-gradient(135deg,var(--pink),var(--dark-pink));color:#fff;border:none;padding:clamp(11px,2.8vw,17px) clamp(30px,7.5vw,62px);font-family:'Bebas Neue',sans-serif;font-size:clamp(19px,4.8vw,33px);letter-spacing:3px;border-radius:50px;cursor:pointer;box-shadow:0 0 26px var(--pink);transition:transform .15s,box-shadow .15s}
+    .btn-start:hover,.btn-start:active{transform:scale(1.07);box-shadow:0 0 48px var(--pink)}
+    .how-to{margin-top:12px;font-size:clamp(9px,2vw,12px);color:rgba(255,255,255,.38);text-align:center;line-height:1.6}
+    /* ---- LEVEL SCREEN ---- */
+    #level-screen{background:rgba(0,0,0,.96);z-index:40}
+    .lv-badge{font-family:'Bebas Neue',sans-serif;font-size:clamp(13px,2.8vw,19px);letter-spacing:4px;color:var(--gold);text-shadow:0 0 10px var(--gold);margin-bottom:4px}
+    .lv-big-emoji{font-size:clamp(50px,13vw,100px);margin-bottom:6px}
+    #lv-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,11vw,96px);line-height:1;text-align:center;animation:lvPop .5s ease-out}
+    @keyframes lvPop{0%{transform:scale(2);opacity:0}70%{transform:scale(.9)}100%{transform:scale(1);opacity:1}}
+    .lv-desc{font-size:clamp(12px,2.8vw,18px);color:rgba(255,255,255,.62);text-align:center;max-width:300px;margin:10px 0 4px;line-height:1.5}
+    .lv-warning{font-size:clamp(11px,2.3vw,15px);font-weight:900;color:var(--red);letter-spacing:1px;text-align:center;margin-top:3px}
+    /* ---- GAME SCREEN ---- */
+    #game-screen{background:linear-gradient(180deg,#0a0a0f 0%,#0d0a1a 100%);flex-direction:column;gap:0;padding:0}
+    #hud{width:100%;display:flex;justify-content:space-between;align-items:center;padding:clamp(6px,1.6vw,13px) clamp(10px,2.8vw,20px);background:rgba(0,0,0,.55);backdrop-filter:blur(8px);z-index:20;flex-shrink:0}
+    .hud-section{display:flex;align-items:center;gap:5px;flex-direction:column}
+    .lives-display{font-size:clamp(17px,4.2vw,29px)}
+    .hud-label{font-family:'Bebas Neue',sans-serif;font-size:clamp(10px,2.3vw,16px);letter-spacing:2px;color:rgba(255,255,255,.48);line-height:1}
+    .hud-value{font-family:'Bebas Neue',sans-serif;font-size:clamp(13px,3.3vw,23px);color:var(--gold);line-height:1}
+    #level-badge{font-family:'Bebas Neue',sans-serif;font-size:clamp(10px,2.3vw,16px);padding:3px 10px;border-radius:20px;letter-spacing:2px;border:1px solid var(--green);color:var(--green)}
+    #level-name-hud{font-size:clamp(9px,1.8vw,13px);color:rgba(255,255,255,.45)}
+    /* Light zone */
+    #light-zone{width:100%;display:flex;align-items:center;justify-content:center;padding:clamp(7px,1.6vh,14px) 0;position:relative;flex-shrink:0}
+    #doll-container{position:relative;display:flex;flex-direction:column;align-items:center}
+    #doll{font-size:clamp(42px,10.5vw,95px);filter:drop-shadow(0 0 17px rgba(255,45,107,.5));transition:filter .3s}
+    #doll.turning{animation:dollTurn .45s ease-in-out}
+    @keyframes dollTurn{0%{transform:rotate(0)}50%{transform:rotate(180deg)}100%{transform:rotate(0)}}
+    #light-sign{font-family:'Bebas Neue',sans-serif;font-size:clamp(17px,4.5vw,43px);letter-spacing:3px;padding:5px 18px;border-radius:50px;margin-top:4px;transition:all .3s}
+    #light-sign.green{background:var(--green);color:#000;box-shadow:0 0 26px var(--green),0 0 52px var(--dark-green);animation:pulseglow 1s infinite alternate}
+    #light-sign.red{background:var(--red);color:#fff;box-shadow:0 0 26px var(--red)}
+    @keyframes pulseglow{from{box-shadow:0 0 16px var(--green)}to{box-shadow:0 0 50px var(--green),0 0 85px var(--dark-green)}}
+    #timer-arc{position:absolute;top:5px;right:7px;z-index:20}
+    #timer-arc svg{width:clamp(30px,6.5vw,50px);height:clamp(30px,6.5vw,50px)}
+    /* Track */
+    #track{width:100%;flex:1;position:relative;overflow:hidden;min-height:0}
+    #finish-line{position:absolute;top:0;bottom:0;right:0;width:clamp(25px,5.2vw,52px);background:repeating-linear-gradient(45deg,rgba(255,214,0,.8),rgba(255,214,0,.8) 7px,rgba(0,0,0,.6) 7px,rgba(0,0,0,.6) 14px);border-left:3px solid var(--gold);z-index:5}
+    .finish-flag{position:absolute;left:-2px;font-size:clamp(13px,3.2vw,24px)}
+    #ground{position:absolute;bottom:0;left:0;right:0;height:32%;border-top:3px solid rgba(255,45,107,.32);transition:background 1.2s}
+    .ground-line{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,45,107,.13);animation:gscroll linear infinite}
+    @keyframes gscroll{from{transform:translateX(0)}to{transform:translateX(-60px)}}
+    #player{position:absolute;bottom:32%;font-size:clamp(30px,8vw,72px);z-index:10;transition:left .12s linear;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));transform-origin:bottom center}
+    #player.walking{animation:walk .27s infinite}
+    @keyframes walk{0%,100%{transform:translateY(0)}25%{transform:translateY(-5px)}75%{transform:translateY(-2px)}}
+    #player.hit{animation:hitShake .34s ease-in-out}
+    @keyframes hitShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+    /* Progress */
+    #pbar-wrap{width:100%;height:clamp(5px,1.1vw,9px);background:rgba(255,255,255,.07);position:relative}
+    #pbar{height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));width:0%;transition:width .18s;box-shadow:0 0 7px var(--pink)}
+    /* Controls */
+    #controls{width:100%;display:flex;justify-content:center;padding:clamp(7px,1.6vw,15px);flex-shrink:0;background:rgba(0,0,0,.42)}
+    #move-btn{background:linear-gradient(135deg,#00c853,#007b39);color:#fff;border:none;width:clamp(85px,21vw,165px);height:clamp(50px,10.5vw,86px);border-radius:50px;font-family:'Bebas Neue',sans-serif;font-size:clamp(18px,4.3vw,32px);letter-spacing:3px;cursor:pointer;box-shadow:0 0 26px rgba(0,200,83,.33);transition:transform .1s,box-shadow .1s;touch-action:manipulation}
+    #move-btn:active,.pressing{transform:scale(.93)!important;box-shadow:0 0 45px rgba(0,200,83,.62)!important}
+    /* Countdown */
+    #countdown-overlay{position:absolute;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;transition:opacity .3s}
+    #countdown-overlay.hidden{opacity:0;pointer-events:none}
+    #countdown-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(65px,20vw,170px);color:var(--pink);text-shadow:0 0 34px var(--pink);animation:countPop .8s ease-out;line-height:1}
+    @keyframes countPop{0%{transform:scale(2);opacity:0}60%{transform:scale(.9)}100%{transform:scale(1);opacity:1}}
+    #countdown-text{font-size:clamp(13px,3.2vw,22px);color:rgba(255,255,255,.58);margin-top:7px;text-align:center}
+    /* Snowballs */
+    .snowball{position:fixed;font-size:clamp(22px,5.5vw,50px);z-index:200;pointer-events:none;animation:sbFly .55s forwards}
+    @keyframes sbFly{0%{opacity:1;transform:scale(.35) rotate(0)}60%{transform:scale(1.3) rotate(540deg);opacity:1}100%{transform:scale(.7) rotate(720deg);opacity:0}}
+    /* Flash */
+    #flash{position:fixed;inset:0;pointer-events:none;z-index:300;opacity:0}
+    #flash.red-flash{background:rgba(255,23,68,.4);animation:fa .34s ease-out}
+    #flash.green-flash{background:rgba(0,230,118,.16);animation:fa .27s ease-out}
+    @keyframes fa{0%{opacity:1}100%{opacity:0}}
+    /* SNOWMAN SCREEN */
+    #snowman-screen{background:linear-gradient(180deg,#0e1a2e 0%,#060d18 100%);z-index:60}
+    .snowman-art{font-size:clamp(58px,15vw,135px);animation:snowB 1.5s ease-in-out infinite;filter:drop-shadow(0 0 17px rgba(150,220,255,.68))}
+    @keyframes snowB{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.05)}}
+    .snowman-arms{font-size:clamp(28px,7.5vw,66px);margin-top:-8px;animation:armW 1.2s ease-in-out infinite alternate}
+    @keyframes armW{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+    .snowman-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(20px,6vw,55px);color:#aed6f1;text-shadow:0 0 17px #5dade2;letter-spacing:3px;text-align:center;margin:7px 0 4px}
+    .snowman-msg{font-size:clamp(11px,2.8vw,17px);color:rgba(255,255,255,.62);text-align:center;margin-bottom:16px;max-width:290px;line-height:1.5}
+    .snowman-score{font-family:'Bebas Neue',sans-serif;font-size:clamp(15px,3.8vw,27px);color:var(--gold);margin-bottom:16px}
+    /* WIN SCREEN */
+    #win-screen{background:linear-gradient(160deg,#0a1a05 0%,#001510 100%)}
+    .win-emoji{font-size:clamp(52px,13vw,115px);animation:winP .5s ease-out}
+    @keyframes winP{0%{transform:scale(0)}80%{transform:scale(1.2)}100%{transform:scale(1)}}
+    .win-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,7.5vw,65px);color:var(--green);text-shadow:0 0 17px var(--green),0 0 52px var(--dark-green);text-align:center}
+    .win-tagline{font-size:clamp(13px,3vw,20px);color:var(--gold);margin:7px 0 18px;text-align:center}
+    .win-stats{display:flex;gap:14px;margin-bottom:18px}
+    .wstat{background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.28);border-radius:11px;padding:9px 16px;text-align:center}
+    .wstat-val{font-family:'Bebas Neue',sans-serif;font-size:clamp(20px,4.8vw,36px);color:var(--green);display:block}
+    .wstat-lbl{font-size:clamp(8px,1.8vw,11px);color:rgba(255,255,255,.45);letter-spacing:1px}
+    .confetti{position:fixed;pointer-events:none;animation:cfall linear forwards}
+    @keyframes cfall{from{transform:translateY(-60px) rotate(0);opacity:1}to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+    @media(max-height:570px){#doll{font-size:38px}#player{font-size:28px}#move-btn{height:44px}.squid-logo{font-size:48px}}
+  </style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="flash"></div>
+
+<!-- START / NAME SCREEN -->
+<div class="screen" id="start-screen">
+  <div class="squid-logo">🦑</div>
+  <div class="title-main">Red Light<br>Green Light</div>
+  <div class="title-sub">⭐ SQUID GAME EDITION ⭐</div>
+  <div class="name-form">
+    <label>ENTER YOUR NAME, PLAYER</label>
+    <input class="name-input" id="player-name-input" type="text"
+      maxlength="14" placeholder="Your name here..." autocomplete="off" spellcheck="false" />
+  </div>
+  <div class="levels-preview">
+    <div class="lv-chip">🌱 <b>LV1 ROOKIE</b></div>
+    <div class="lv-chip">⚡ <b>LV2 SPEEDY</b></div>
+    <div class="lv-chip">🌀 <b>LV3 TRICKY</b></div>
+    <div class="lv-chip">💀 <b>LV4 CHAOS</b></div>
+    <div class="lv-chip">👑 <b>LV5 MASTER</b></div>
+  </div>
+  <button class="btn-start" id="btn-start" onclick="tryStart()">PLAY NOW 🦑</button>
+  <p class="how-to">
+    Hold <b>MOVE</b> (or Space/→) to walk • Stop on 🔴 Red Light!<br>
+    5 Levels of intensity • 3 Lives ❤️❤️❤️ • Can you beat them all?
+  </p>
+</div>
+
+<!-- LEVEL TRANSITION SCREEN -->
+<div class="screen hidden" id="level-screen">
+  <div class="lv-big-emoji" id="lv-emoji">🌱</div>
+  <div class="lv-badge" id="lv-badge">LEVEL 1 OF 5</div>
+  <div id="lv-title">ROOKIE</div>
+  <div class="lv-desc" id="lv-desc">Just a warm-up! Walk to the finish line and stop on Red Light.</div>
+  <div class="lv-warning" id="lv-warning"></div>
+</div>
+
+<!-- GAME SCREEN -->
+<div class="screen hidden" id="game-screen">
+  <div id="hud">
+    <div class="hud-section">
+      <div class="hud-label">LIVES</div>
+      <div class="lives-display" id="lives-display">❤️❤️❤️</div>
+    </div>
+    <div class="hud-section">
+      <div id="level-badge">LV 1</div>
+      <div id="level-name-hud">ROOKIE</div>
+    </div>
+    <div class="hud-section">
+      <div class="hud-label">SCORE</div>
+      <div class="hud-value" id="score-display">0</div>
+    </div>
+  </div>
+  <div id="pbar-wrap"><div id="pbar"></div></div>
+  <div id="light-zone">
+    <div id="doll-container">
+      <div id="doll">🎎</div>
+      <div id="light-sign" class="green">🟢 GREEN LIGHT</div>
+    </div>
+    <div id="timer-arc">
+      <svg viewBox="0 0 56 56">
+        <circle cx="28" cy="28" r="23" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/>
+        <circle id="timer-circle" cx="28" cy="28" r="23" fill="none"
+          stroke="var(--green)" stroke-width="5"
+          stroke-dasharray="144.5" stroke-dashoffset="0"
+          stroke-linecap="round" transform="rotate(-90 28 28)"/>
+      </svg>
+    </div>
+  </div>
+  <div id="track">
+    <div id="ground">
+      <div class="ground-line" style="left:8%;animation-duration:2s"></div>
+      <div class="ground-line" style="left:27%;animation-duration:2.5s"></div>
+      <div class="ground-line" style="left:50%;animation-duration:1.9s"></div>
+      <div class="ground-line" style="left:72%;animation-duration:3s"></div>
+      <div class="ground-line" style="left:89%;animation-duration:2.3s"></div>
+    </div>
+    <div id="finish-line">
+      <div class="finish-flag" style="top:4px">🚩</div>
+      <div class="finish-flag" style="top:37%">🚩</div>
+      <div class="finish-flag" style="top:71%">🚩</div>
+    </div>
+    <div id="player">🧒</div>
+  </div>
+  <div id="controls">
+    <button id="move-btn"
+      onpointerdown="startMoving()" onpointerup="stopMoving()" onpointerleave="stopMoving()"
+      ontouchstart="startMoving()" ontouchend="stopMoving()">
+      🏃 MOVE
+    </button>
+  </div>
+  <div id="countdown-overlay">
+    <div id="countdown-num">3</div>
+    <div id="countdown-text">Get Ready!</div>
+  </div>
+</div>
+
+<!-- SNOWMAN (LOSE) SCREEN -->
+<div class="screen hidden" id="snowman-screen">
+  <div class="snowman-art">⛄</div>
+  <div class="snowman-arms">🎿&nbsp;&nbsp;&nbsp;🎿</div>
+  <div class="snowman-title">YOU GOT SNOWMAN'D!</div>
+  <div class="snowman-msg" id="snowman-msg">You moved on Red Light and 3 snowballs hit you! ❄️❄️❄️</div>
+  <div class="snowman-score" id="snowman-score">Score: 0</div>
+  <button class="btn-start" onclick="restartGame()" style="background:linear-gradient(135deg,#5dade2,#1a5276)">TRY AGAIN ❄️</button>
+</div>
+
+<!-- WIN SCREEN -->
+<div class="screen hidden" id="win-screen">
+  <div class="win-emoji">🏆</div>
+  <div class="win-title" id="win-title">YOU WIN! 🎉</div>
+  <div class="win-tagline" id="win-tagline">All 5 Levels Crushed! 🌟</div>
+  <div class="win-stats">
+    <div class="wstat"><span class="wstat-val" id="ws-levels">5/5</span><span class="wstat-lbl">LEVELS</span></div>
+    <div class="wstat"><span class="wstat-val" id="ws-lives">3</span><span class="wstat-lbl">LIVES LEFT</span></div>
+    <div class="wstat"><span class="wstat-val" id="ws-score">0</span><span class="wstat-lbl">SCORE</span></div>
+  </div>
+  <button class="btn-start" onclick="restartGame()" style="background:linear-gradient(135deg,var(--green),var(--dark-green));color:#000">PLAY AGAIN 🦑</button>
+</div>
+
+<script>
+// =============================================================
+// AUDIO
+// =============================================================
+let actx=null;
+function getCtx(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}
+function beep(freq,type,dur,vol,delay){
+  delay=delay||0;vol=vol||0.3;dur=dur||0.15;type=type||'sine';
+  try{const c=getCtx(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+  o.type=type;o.frequency.value=freq;const t=c.currentTime+delay;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.start(t);o.stop(t+dur);}catch(e){}
+}
+function sfxGreen(){beep(523,'sine',.1,.4);beep(659,'sine',.15,.4,.12);beep(784,'sine',.2,.4,.26);}
+function sfxRed(){beep(380,'sawtooth',.08,.5);beep(260,'sawtooth',.12,.5,.1);beep(160,'sawtooth',.18,.55,.21);}
+function sfxSnow(){[0,.09,.18].forEach(d=>beep(110+Math.random()*60,'sawtooth',.1,.55,d));}
+function sfxWin(){[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,'sine',.3,.5),i*115));}
+function sfxStep(lvl){beep(175+Math.random()*45+(lvl||0)*9,'square',.04,.17);}
+function sfxCnt(n){beep(n===0?880:440,'sine',.25,.5);}
+function sfxLevelUp(){[392,523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,'sine',.2,.44),i*100));}
+
+// =============================================================
+// LEVELS
+// =============================================================
+const LEVELS=[
+  {num:1,name:'ROOKIE',emoji:'🌱',color:'#00e676',
+   gMin:3200,gMax:5800,rMin:2200,rMax:3800,spd:1.0,turnMs:480,
+   desc:'Just a warm-up! Walk to the finish and stop on Red Light.',warn:''},
+  {num:2,name:'SPEEDY',emoji:'⚡',color:'#00b0ff',
+   gMin:2300,gMax:4200,rMin:1700,rMax:3000,spd:1.38,turnMs:400,
+   desc:'Faster! Green lights are shorter — you must move quick!',warn:'⚡ Green lights are shorter now!'},
+  {num:3,name:'TRICKY',emoji:'🌀',color:'#ffd600',
+   gMin:1900,gMax:3400,rMin:1300,rMax:2400,spd:1.68,turnMs:320,
+   desc:'Watch out for FAKE red lights that switch back to green!',warn:'🌀 Fake-outs! Not every red means stop forever…'},
+  {num:4,name:'CHAOS',emoji:'💀',color:'#ff2d6b',
+   gMin:1400,gMax:2600,rMin:950,rMax:1850,spd:1.95,turnMs:240,
+   desc:'Super fast! Red lights sneak in out of nowhere. FREEZE!',warn:'💀 Red lights are VERY short — blink and you\'re caught!'},
+  {num:5,name:'MASTER',emoji:'👑',color:'#d500f9',
+   gMin:1050,gMax:1900,rMin:680,rMax:1380,spd:2.2,turnMs:170,
+   desc:'The FINAL BOSS. Lightning fast. No mercy. Can you survive?',warn:'👑 MASTER MODE — One wrong move and it\'s snowman time!'},
+];
+
+// =============================================================
+// STATE
+// =============================================================
+let playerName='PLAYER';
+let S={};
+function initS(){return{lives:3,score:0,level:0,phase:'green',moving:false,isAlive:true,dollLooking:false,phaseTimer:null,moveInterval:null};}
+
+// DOM
+let D={};
+window.addEventListener('DOMContentLoaded',()=>{
+  ['player','light-sign','doll','lives-display','score-display','pbar','timer-circle',
+   'countdown-overlay','countdown-num','countdown-text','ground','level-badge','level-name-hud']
+  .forEach(id=>D[id]=document.getElementById(id));
+  makeStars();
+  document.getElementById('player-name-input').addEventListener('keydown',e=>{if(e.key==='Enter')tryStart();});
+});
+
+// =============================================================
+// STARS
+// =============================================================
+function makeStars(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<130;i++){
+    const el=document.createElement('div');el.className='star';
+    el.style.left=Math.random()*100+'%';el.style.top=Math.random()*100+'%';
+    el.style.setProperty('--d',(2+Math.random()*4)+'s');
+    el.style.animationDelay=Math.random()*4+'s';
+    el.style.width=el.style.height=(1+Math.random()*2)+'px';
+    s.appendChild(el);
+  }
+}
+
+// =============================================================
+// SCREENS
+// =============================================================
+const SCREENS=['start-screen','game-screen','snowman-screen','win-screen','level-screen'];
+function showScreen(id){SCREENS.forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));}
+
+// =============================================================
+// START
+// =============================================================
+function tryStart(){
+  const inp=document.getElementById('player-name-input');
+  const v=inp.value.trim();
+  if(!v){
+    inp.style.borderColor='var(--red)';inp.style.boxShadow='0 0 12px rgba(255,23,68,.5)';
+    inp.placeholder='Please enter your name! 😊';inp.focus();beep(220,'sawtooth',.15,.4);
+    setTimeout(()=>{inp.style.borderColor='';inp.style.boxShadow='';},1200);return;
+  }
+  playerName=v.toUpperCase().slice(0,14);
+  beep(440,'sine',.2,.5);
+  S=initS();
+  doLevelTransition(0,()=>{showScreen('game-screen');applyLevelTheme(0);resetPlayer();updateHUD();runCountdown(3,startPhase);});
+}
+function restartGame(){clearAll();beep(440,'sine',.18,.5);showScreen('start-screen');}
+
+// =============================================================
+// LEVEL TRANSITION
+// =============================================================
+function doLevelTransition(idx,cb){
+  const lv=LEVELS[idx];
+  document.getElementById('lv-emoji').textContent=lv.emoji;
+  document.getElementById('lv-badge').textContent=`LEVEL ${lv.num} OF 5`;
+  const t=document.getElementById('lv-title');t.textContent=lv.name;t.style.color=lv.color;
+  document.getElementById('lv-desc').textContent=lv.desc;
+  document.getElementById('lv-warning').textContent=lv.warn;
+  showScreen('level-screen');sfxLevelUp();
+  setTimeout(cb,2700);
+}
+function applyLevelTheme(idx){
+  const lv=LEVELS[idx];
+  const grounds=['linear-gradient(180deg,#1a1230 0%,#0d0820 100%)',
+                 'linear-gradient(180deg,#0d1a26 0%,#060e18 100%)',
+                 'linear-gradient(180deg,#1a1500 0%,#0d0a00 100%)',
+                 'linear-gradient(180deg,#1a0010 0%,#0d0008 100%)',
+                 'linear-gradient(180deg,#140014 0%,#080008 100%)'];
+  D['ground'].style.background=grounds[idx]||grounds[0];
+  D['level-badge'].textContent='LV '+lv.num;
+  D['level-badge'].style.color=lv.color;D['level-badge'].style.borderColor=lv.color;
+  D['level-name-hud'].textContent=lv.name;
+}
+
+// =============================================================
+// UTILS
+// =============================================================
+const TW=()=>document.getElementById('track').offsetWidth;
+const PS=()=>Math.max(17,window.innerWidth*.044);
+const FX=()=>TW()-82;
+const SPD=()=>TW()*.0027*LEVELS[S.level].spd;
+function clearAll(){clearTimeout(S.phaseTimer);clearInterval(S.moveInterval);cancelAnimationFrame(timerRaf);S.phaseTimer=null;S.moveInterval=null;}
+function resetPlayer(){S.progress=0;S.moving=false;D['player'].style.left=PS()+'px';D['player'].textContent='🧒';D['player'].className='';D['pbar'].style.width='0%';}
+
+// =============================================================
+// COUNTDOWN
+// =============================================================
+function runCountdown(n,cb){
+  D['countdown-overlay'].classList.remove('hidden');
+  D['countdown-text'].textContent='Get Ready, '+playerName+'! '+LEVELS[S.level].emoji;
+  function tick(i){
+    if(i<0){D['countdown-overlay'].classList.add('hidden');cb();return;}
+    const el=D['countdown-num'];el.style.animation='none';void el.offsetWidth;
+    el.style.animation='countPop .8s ease-out';
+    el.textContent=i===0?'GO! 🏃':i;sfxCnt(i);
+    setTimeout(()=>tick(i-1),900);
+  }
+  tick(n);
+}
+
+// =============================================================
+// PHASES
+// =============================================================
+function startPhase(){if(!S.isAlive)return;setGreen();}
+function lv(){return LEVELS[S.level];}
+
+function setGreen(){
+  S.phase='green';S.dollLooking=false;
+  D['light-sign'].className='green';D['light-sign'].textContent='🟢 GREEN LIGHT';
+  D['timer-circle'].style.stroke='var(--green)';
+  D['doll'].style.filter='drop-shadow(0 0 19px rgba(0,230,118,.58))';
+  sfxGreen();flash('green-flash');
+  const dur=lv().gMin+Math.random()*(lv().gMax-lv().gMin);
+  animTimer(dur);
+  // Fakeout on levels 3-5
+  if(S.level>=2&&Math.random()<0.28&&dur>1700){
+    const at=500+Math.random()*(dur*.38);
+    S.phaseTimer=setTimeout(()=>fakeout(dur-at),at);
+  }else{
+    S.phaseTimer=setTimeout(setRed,dur);
+  }
+}
+
+function fakeout(remaining){
+  D['light-sign'].className='red';D['light-sign'].textContent='🔴 RED LIGHT';
+  beep(300,'sawtooth',.06,.3);S.dollLooking=false;
+  setTimeout(()=>{
+    if(!S.isAlive)return;
+    D['light-sign'].className='green';D['light-sign'].textContent='🟢 GREEN LIGHT';
+    clearTimeout(S.phaseTimer);S.phaseTimer=setTimeout(setRed,remaining);
+  },290);
+}
+
+function setRed(){
+  if(!S.isAlive)return;
+  S.phase='red';
+  D['light-sign'].className='red';D['light-sign'].textContent='🔴 RED LIGHT';
+  D['timer-circle'].style.stroke='var(--red)';
+  D['doll'].style.filter='drop-shadow(0 0 19px rgba(255,23,68,.58))';
+  sfxRed();flash('red-flash');
+  D['doll'].classList.add('turning');
+  setTimeout(()=>{
+    D['doll'].classList.remove('turning');S.dollLooking=true;
+    if(S.moving){handleCaught();return;}
+  },lv().turnMs);
+  const dur=lv().rMin+Math.random()*(lv().rMax-lv().rMin);
+  animTimer(dur);
+  S.phaseTimer=setTimeout(()=>{
+    if(!S.isAlive)return;
+    D['doll'].classList.add('turning');
+    setTimeout(()=>{D['doll'].classList.remove('turning');S.dollLooking=false;},lv().turnMs);
+    setGreen();
+  },dur);
+}
+
+// =============================================================
+// TIMER ARC
+// =============================================================
+let timerRaf=null;
+function animTimer(total){
+  cancelAnimationFrame(timerRaf);
+  const circ=144.5,start=Date.now();
+  function frame(){const pct=Math.min((Date.now()-start)/total,1);D['timer-circle'].style.strokeDashoffset=circ*pct;if(pct<1)timerRaf=requestAnimationFrame(frame);}
+  frame();
+}
+
+// =============================================================
+// MOVEMENT
+// =============================================================
+let stepT=0;
+function startMoving(){
+  if(!S.isAlive)return;
+  S.moving=true;document.getElementById('move-btn').classList.add('pressing');
+  if(S.phase==='red'&&S.dollLooking){handleCaught();return;}
+  clearInterval(S.moveInterval);
+  S.moveInterval=setInterval(()=>{
+    if(!S.moving||!S.isAlive){clearInterval(S.moveInterval);return;}
+    if(S.phase==='red'&&S.dollLooking){clearInterval(S.moveInterval);handleCaught();return;}
+    const spd=SPD(),cur=parseFloat(D['player'].style.left)||PS(),nx=cur+spd;
+    D['player'].classList.add('walking');D['player'].style.left=nx+'px';
+    S.score+=Math.ceil(lv().spd);D['score-display'].textContent=S.score;
+    const prog=Math.min(((nx-PS())/(FX()-PS()))*100,100);
+    D['pbar'].style.width=prog+'%';
+    stepT++;if(stepT%7===0)sfxStep(S.level);
+    if(nx>=FX()){clearInterval(S.moveInterval);levelDone();}
+  },27);
+}
+function stopMoving(){
+  S.moving=false;document.getElementById('move-btn').classList.remove('pressing');
+  D['player'].classList.remove('walking');clearInterval(S.moveInterval);
+}
+
+// =============================================================
+// CAUGHT
+// =============================================================
+function handleCaught(){
+  if(!S.isAlive)return;
+  stopMoving();clearAll();S.lives--;updateHUD();
+  D['player'].classList.add('hit');setTimeout(()=>D['player'].classList.remove('hit'),370);
+  snowballs();sfxSnow();flash('red-flash');
+  if(S.lives<=0){S.isAlive=false;setTimeout(goSnowman,880);}
+  else setTimeout(()=>{if(S.isAlive)setGreen();},900);
+}
+function snowballs(){
+  const r=D['player'].getBoundingClientRect();
+  ['❄️','🌨️','🔴'].forEach((e,i)=>setTimeout(()=>{
+    const sb=document.createElement('div');sb.className='snowball';sb.textContent=e;
+    sb.style.left=(r.left+r.width/2-16+(i-1)*30)+'px';
+    sb.style.top=(r.top-38+Math.random()*14)+'px';
+    document.body.appendChild(sb);setTimeout(()=>sb.remove(),640);
+  },i*135));
+}
+
+// =============================================================
+// LEVEL COMPLETE
+// =============================================================
+function levelDone(){
+  if(!S.isAlive)return;
+  clearAll();D['pbar'].style.width='100%';sfxWin();
+  const next=S.level+1;
+  if(next>=LEVELS.length){setTimeout(fullWin,500);}
+  else{
+    S.level=next;S.phase='green';S.dollLooking=false;
+    setTimeout(()=>{
+      doLevelTransition(next,()=>{
+        showScreen('game-screen');applyLevelTheme(next);resetPlayer();updateHUD();
+        runCountdown(3,startPhase);
+      });
+    },380);
+  }
+}
+
+// =============================================================
+// FULL WIN
+// =============================================================
+function fullWin(){
+  S.isAlive=false;clearAll();sfxWin();D['pbar'].style.width='100%';
+  const conf=['🎉','⭐','🏆','🦑','💛','🎊','✨','👑'];
+  for(let i=0;i<30;i++){setTimeout(()=>{
+    const c=document.createElement('div');c.className='confetti';
+    c.textContent=conf[Math.floor(Math.random()*conf.length)];
+    c.style.left=Math.random()*100+'vw';c.style.fontSize=(13+Math.random()*22)+'px';
+    c.style.animationDuration=(2.5+Math.random()*3)+'s';c.style.animationDelay=(Math.random()*.5)+'s';
+    document.getElementById('win-screen').appendChild(c);setTimeout(()=>c.remove(),6000);
+  },i*90);}
+  document.getElementById('win-title').textContent=playerName+' WINS! 🏆';
+  document.getElementById('win-tagline').textContent='All 5 Levels Crushed! 🌟';
+  document.getElementById('ws-levels').textContent='5 / 5';
+  document.getElementById('ws-lives').textContent=S.lives;
+  document.getElementById('ws-score').textContent=S.score;
+  setTimeout(()=>showScreen('win-screen'),480);
+}
+
+// =============================================================
+// SNOWMAN LOSE
+// =============================================================
+function goSnowman(){
+  D['player'].textContent='⛄';
+  setTimeout(()=>{
+    const lv=LEVELS[S.level];
+    document.getElementById('snowman-msg').textContent=
+      playerName+' moved on Red Light in Level '+lv.num+': '+lv.name+'! 3 snowballs turned you into a snowman! ❄️❄️❄️';
+    document.getElementById('snowman-score').textContent='Score: '+S.score+' 🌟';
+    showScreen('snowman-screen');
+  },430);
+}
+
+// =============================================================
+// HUD
+// =============================================================
+function updateHUD(){
+  let d='';for(let i=0;i<3;i++)d+=i<S.lives?'❤️':'🖤';
+  D['lives-display'].textContent=d;
+}
+function flash(cls){const f=document.getElementById('flash');f.className='';void f.offsetWidth;f.className=cls;}
+
+// =============================================================
+// KEYBOARD
+// =============================================================
+let kd=false;
+document.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='ArrowRight')&&!kd){kd=true;startMoving();}});
+document.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowRight'){kd=false;stopMoving();}});
+window.addEventListener('keydown',e=>{if(e.code==='Space')e.preventDefault();});
+</script>
+</body>
+</html>
